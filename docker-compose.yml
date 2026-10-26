@@ -1,0 +1,116 @@
+# version: "3.9" # Docker Engine / Plugin と統合され、version を書く必要がなくなった
+
+# ==========================================================
+# docker-app-skeleton
+# 「どんな PHP プロジェクトでも即動く開発環境」を作るための土台。
+# - nginx + php-fpm（Laravel / Slim / PlainPHP 共通）
+# - MySQL（永続化は named volume mysql_data）
+# - Redis（セッション・KVS・ジョブキュー向け）
+# ==========================================================
+
+services:
+
+  # --------------------------------------------------------
+  # Web サーバ（nginx）
+  # --------------------------------------------------------
+  nginx:
+    # docker/nginx/Dockerfile を使用
+    build: ./docker/nginx
+
+    # ".env で指定したホスト側ポート" → "コンテナ内の 80 番" に接続
+    ports:
+      - "${WEB_PORT}:80"
+
+    # src/ が Web ルート（/var/www/html）としてマウントされる
+    # public/ がサーバルートになる（default.conf の指定）
+    volumes:
+      - ./src:/var/www/html
+
+    # PHP が先に起動していてほしいので depends_on
+    depends_on:
+      - php
+
+    networks:
+      - appnet
+
+
+  # --------------------------------------------------------
+  # PHP 実行環境（php-fpm）
+  # --------------------------------------------------------
+  php:
+    build: ./docker/php
+
+    # アプリ本体を共有（Nginx と同じパス構造で動く）
+    volumes:
+      - ./src:/var/www/html
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    networks:
+      - appnet
+
+
+  # --------------------------------------------------------
+  # MySQL 9.7
+  # --------------------------------------------------------
+  mysql:
+    image: mysql:9.7
+
+    # 初期設定（開発用途なので最低限）
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+
+    # 永続化領域。init/ はデータディレクトリが空の初回起動時だけ実行される
+    volumes:
+      # bind mount: ホストの storage/db に実ファイルが置かれる。
+      # make down / make clean では消えない。WSL では権限・性能のトラブルが出ることがある。
+      # - ./storage/db:/var/lib/mysql
+      #
+      # named volume: Docker が管理する。make down では残る。
+      # make clean では残り、make disintegrate（--volumes）では消える。
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+
+    # ※ 3306 を外に公開しておくと、TablePlus / Workbench などから接続できる
+    # ports:
+    #   - "3306:3306"   # ← デフォルトでは閉じておく
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    networks:
+      - appnet
+
+
+  # --------------------------------------------------------
+  # Redis（KVS / キャッシュ）
+  # --------------------------------------------------------
+  redis:
+    image: redis:7
+
+    # appendonly=no で軽量モード（開発向け）
+    command: ["redis-server", "--appendonly", "no"]
+
+    networks:
+      - appnet
+
+
+# --------------------------------------------------------
+# アプリケーション専用のネットワーク
+# --------------------------------------------------------
+networks:
+  appnet:
+    driver: bridge
+
+# MySQL のデータ置き場（named volume）。コンテナを消しても、volume を消すまで残る。
+volumes:
+  mysql_data:
