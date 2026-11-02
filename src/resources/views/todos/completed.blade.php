@@ -25,8 +25,8 @@
                                 {{ $todo->title }}
                             </a>
                         </td>
-                        <td>{{ $todo->due_date?->format('Y-m-d') ?? '未設定' }}</td>
-                        <td>{{ $todo->completed_at->format('Y-m-d H:i:s') }}</td>
+                        <td>{{ $todo->due_date_string ?? '未設定' }}</td>
+                        <td>{{ $todo->completed_at_string }}</td>
                     </tr>
                 @empty
                     <tr>

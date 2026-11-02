@@ -1,9 +1,11 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
 use App\Models\Todo;
+use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,12 +13,19 @@ use Illuminate\View\View;
 
 class TodoController extends Controller
 {
+
+    private ToDoRepository $toDoRepository;
+    public function __construct() {
+        $this->toDoRepository = new ToDoRepository();
+    }
+
     /**
      * ログインユーザーのToDo一覧を表示します。
      */
     public function index(Request $request): View
     {
-        $todos = $this->getTodos($request->user()->id);
+        // $todos = $this->getTodos($request->user()->id);
+        $todos = $this->toDoRepository->getTodos($request->user()->id);
 
         return view('top', compact('todos'));
     }
@@ -26,7 +35,8 @@ class TodoController extends Controller
      */
     public function completed(Request $request): View
     {
-        $todos = $this->getCompletedTodos($request->user()->id);
+        // $todos = $this->getCompletedTodos($request->user()->id);
+        $todos = $this->toDoRepository->getCompletedTodos($request->user()->id);
 
         return view('todos.completed', compact('todos'));
     }
@@ -56,7 +66,9 @@ class TodoController extends Controller
      */
     public function show(Request $request, int $todoId): View
     {
-        $todo = $this->getTodo($request->user()->id, $todoId);
+        // $todo = $this->getTodo($request->user()->id, $todoId);
+        // $todo = (new \App\Repositories\ToDo())->getTodo($request->user()->id, $todoId);
+        $todo = $this->toDoRepository->getTodo($request->user()->id, $todoId);
 
         return view('todos.show', compact('todo'));
     }
@@ -149,42 +161,42 @@ class TodoController extends Controller
             ->findOrFail($todoId);
     }
 
-    /**
-     * 指定したユーザーのToDo一覧を取得します。
-     *
-     * 後の授業で、このデータ取得処理をRepositoryへ移動する予定です。
-     * そのため、現時点ではController内のprivateメソッドに分けています。
-     *
-     * @return Collection<int, Todo>
-     */
-    private function getTodos(int $userId): Collection
-    {
-        // 他のユーザーのToDoを取得しないよう、ユーザーIDで絞り込みます。
-        // TopPageには未完了のToDoだけを表示します。
-        // MySQLでは日付の昇順にすると、期限がNULLのToDoが先頭に並びます。
-        // 期限が同じ場合は、並び順が一定になるようIDの昇順で取得します。
-        return Todo::query()
-            ->where('user_id', $userId)
-            ->whereNull('completed_at')
-            ->orderBy('due_date')
-            ->orderBy('id')
-            ->get();
-    }
+    // /**
+    //  * 指定したユーザーのToDo一覧を取得します。
+    //  *
+    //  * 後の授業で、このデータ取得処理をRepositoryへ移動する予定です。
+    //  * そのため、現時点ではController内のprivateメソッドに分けています。
+    //  *
+    //  * @return Collection<int, Todo>
+    //  */
+    // private function getTodos(int $userId): Collection
+    // {
+    //     // 他のユーザーのToDoを取得しないよう、ユーザーIDで絞り込みます。
+    //     // TopPageには未完了のToDoだけを表示します。
+    //     // MySQLでは日付の昇順にすると、期限がNULLのToDoが先頭に並びます。
+    //     // 期限が同じ場合は、並び順が一定になるようIDの昇順で取得します。
+    //     return Todo::query()
+    //         ->where('user_id', $userId)
+    //         ->whereNull('completed_at')
+    //         ->orderBy('due_date')
+    //         ->orderBy('id')
+    //         ->get();
+    // }
 
-    /**
-     * 指定したユーザーの完了済みToDo一覧を取得します。
-     *
-     * @return Collection<int, Todo>
-     */
-    private function getCompletedTodos(int $userId): Collection
-    {
-        // 完了済みのToDoだけを、最近完了した順に取得します。
-        // 完了日時が同じ場合は、並び順が一定になるようIDの昇順にします。
-        return Todo::query()
-            ->where('user_id', $userId)
-            ->whereNotNull('completed_at')
-            ->orderByDesc('completed_at')
-            ->orderBy('id')
-            ->get();
-    }
+    // /**
+    //  * 指定したユーザーの完了済みToDo一覧を取得します。
+    //  *
+    //  * @return Collection<int, Todo>
+    //  */
+    // private function getCompletedTodos(int $userId): Collection
+    // {
+    //     // 完了済みのToDoだけを、最近完了した順に取得します。
+    //     // 完了日時が同じ場合は、並び順が一定になるようIDの昇順にします。
+    //     return Todo::query()
+    //         ->where('user_id', $userId)
+    //         ->whereNotNull('completed_at')
+    //         ->orderByDesc('completed_at')
+    //         ->orderBy('id')
+    //         ->get();
+    // }
 }

@@ -31,7 +31,7 @@
 
         <section>
             <h2>期限</h2>
-            <p>{{ $todo->due_date?->format('Y-m-d') ?? '未設定' }}</p>
+            <p>{{ $todo->due_date_string ?? '未設定' }}</p>
         </section>
 
         @if ($todo->completed_at === null)
