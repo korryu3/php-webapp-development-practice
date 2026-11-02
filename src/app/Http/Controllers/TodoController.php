@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
 use App\Models\Todo;
+use App\UseCases\ToDoStoreUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -46,16 +47,22 @@ class TodoController extends Controller
      */
     public function store(TodoRequest $request): RedirectResponse
     {
-        $todo = new Todo;
+        $toDoStoreUseCase = new ToDoStoreUseCase();
+        $toDoStoreUseCase->execute($request->validated(), $request->user()->id);
 
-        // validated()を使うと、Form Requestで確認済みの値だけを取得できます。
-        $todo->fill($request->validated());
+        // =================  useCase移植前の処理  =================
+        // 
+        // $todo = new Todo;
 
-        // user_idはフォームから受け取らず、ログインユーザーのIDを設定します。
-        // これにより、別のユーザーのToDoとして登録されることを防ぎます。
-        $todo->user_id = $request->user()->id;
-        $todo->save();
+        // // validated()を使うと、Form Requestで確認済みの値だけを取得できます。
+        // $todo->fill($request->validated());
 
+        // // user_idはフォームから受け取らず、ログインユーザーのIDを設定します。
+        // // これにより、別のユーザーのToDoとして登録されることを防ぎます。
+        // $todo->user_id = $request->user()->id;
+        // $todo->save();
+        // =================  useCase移植前の処理  =================
+        
         return redirect()
             ->route('top')
             ->with('success', 'ToDoを追加しました。');
