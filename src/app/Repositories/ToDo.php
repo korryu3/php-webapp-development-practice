@@ -74,4 +74,41 @@ class ToDo {
         return $entities;
     }
 
+    /**
+     * 情報のupdate
+     */
+    public function update(ToDoEntity $todoEntity) {
+        $todo = TodoModel::query()
+            ->where('user_id', $todoEntity->user_id)
+            ->findOrFail($todoEntity->id);
+
+        $validatedData = $todoEntity->getFillDatum();
+        $todo->fill($validatedData);
+        $todo->save();  // upsert
+    }
+
+    /**
+     * 完了
+     */
+    public function complete(int $userId, int $todoId) {
+
+        $todo = TodoModel::query()
+            ->where('user_id', $userId)
+            ->findOrFail($todoId);
+
+        $todo->completed_at = now();
+        $todo->save();        
+    }
+
+    /**
+     * 削除
+     */
+    public function delete(int $userId, int $todoId) {
+        $todo = TodoModel::query()
+            ->where('user_id', $userId)
+            ->findOrFail($todoId);
+
+        $todo->delete();
+    }
+    
 }

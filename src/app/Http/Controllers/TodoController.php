@@ -4,7 +4,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
-use App\Models\Todo;
+use App\Entities\ToDo as ToDoEntity;
+// use App\Models\Todo;
 use App\UseCases\ToDoStoreUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -102,7 +103,8 @@ class TodoController extends Controller
      */
     public function update(TodoRequest $request, int $todoId): RedirectResponse
     {
-        $todo = $this->getTodo($request->user()->id, $todoId);
+        $userId = $request->user()->id;
+        $todo = $this->getTodo($userId, $todoId);
 
         // URLを直接操作された場合も、完了済みのToDoは更新しません。
         if ($todo->completed_at !== null) {
@@ -111,8 +113,11 @@ class TodoController extends Controller
                 ->with('error', '完了済みのToDoは編集できません。');
         }
 
-        $todo->fill($request->validated());
-        $todo->save();
+        // $todo->fill($request->validated());
+        // $todo->save();
+        $todoEntity = new ToDoEntity(...$request->validated(), id: $todoId, user_id: $userId);
+        $this->toDoRepository->update($todoEntity);
+
 
         return redirect()
             ->route('todos.show', ['todoId' => $todo->id])
@@ -124,7 +129,8 @@ class TodoController extends Controller
      */
     public function complete(Request $request, int $todoId): RedirectResponse
     {
-        $todo = $this->getTodo($request->user()->id, $todoId);
+        $userId = $request->user()->id;
+        $todo = $this->getTodo($userId, $todoId);
 
         // 完了日時を上書きしないため、完了済みの場合はsave()を呼びません。
         if ($todo->completed_at !== null) {
@@ -133,8 +139,9 @@ class TodoController extends Controller
                 ->with('error', 'このToDoはすでに完了しています。');
         }
 
-        $todo->completed_at = now();
-        $todo->save();
+        // $todo->completed_at = now();
+        // $todo->save();
+        $this->toDoRepository->complete($userId, $todoId);
 
         return redirect()
             ->route('todos.show', ['todoId' => $todo->id])
@@ -146,9 +153,11 @@ class TodoController extends Controller
      */
     public function destroy(Request $request, int $todoId): RedirectResponse
     {
-        $todo = $this->getTodo($request->user()->id, $todoId);
+        $userId = $request->user()->id;
+        // $todo = $this->getTodo($userId, $todoId);
 
-        $todo->delete();
+        // $todo->delete();
+        $this->toDoRepository->delete($userId, $todoId);
 
         return redirect()
             ->route('top')
@@ -161,11 +170,14 @@ class TodoController extends Controller
      * URLのIDだけで検索すると、他のユーザーのToDoも取得できてしまいます。
      * ログインユーザーのIDでも絞り込み、見つからない場合は404を返します。
      */
-    private function getTodo(int $userId, int $todoId): Todo
+    private function getTodo(int $userId, int $todoId): ToDoEntity
     {
-        return Todo::query()
-            ->where('user_id', $userId)
-            ->findOrFail($todoId);
+        $todo = $this->toDoRepository->getTodo($userId, $todoId);
+        return $todo;
+
+        // return Todo::query()
+        //     ->where('user_id', $userId)
+        //     ->findOrFail($todoId);
     }
 
     // /**

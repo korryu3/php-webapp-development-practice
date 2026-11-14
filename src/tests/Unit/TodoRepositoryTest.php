@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Http\Controllers\TodoController;
+use App\Repositories\ToDo as ToDoRepository;
 use App\Models\Todo;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -76,16 +76,13 @@ class TodoRepositoryTest extends TestCase
             ],
         ]);
 
-        $controller = new TodoController;
+        $toDoRepository = new ToDoRepository();
+        $todos = $toDoRepository->getTodos($user->id);
 
-        // getTodos()はprivateなので、通常のメソッド呼び出しはできません。
-        // 今回はprivateメソッドのテストを学ぶため、Reflectionを使って呼び出します。
-        $method = new ReflectionMethod(TodoController::class, 'getTodos');
-
-        // PHP 8.1以降はprivateメソッドもinvoke()で呼べるため、
-        // PHP 8.5で非推奨となったsetAccessible()は使用しません。
-        /** @var Collection<int, Todo> $todos */
-        $todos = $method->invoke($controller, $user->id);
+        $titles = [];
+        foreach ($todos as $t) {
+            $titles[] = $t->title;
+        };
 
         // 指定したユーザーのToDoだけが取得されることを確認します。
         $this->assertCount(4, $todos);
@@ -98,7 +95,7 @@ class TodoRepositoryTest extends TestCase
                 '同一期限でIDが小さいToDo',
                 '同一期限でIDが大きいToDo',
             ],
-            $todos->pluck('title')->all(),
+            $titles,
         );
     }
 
@@ -140,17 +137,17 @@ class TodoRepositoryTest extends TestCase
             ],
         ]);
 
-        $controller = new TodoController;
+        $toDoRepository = new ToDoRepository();
+        $todos = $toDoRepository->getCompletedTodos($user->id);
 
-        // privateな完了済み一覧取得メソッドをReflectionで呼び出します。
-        $method = new ReflectionMethod(TodoController::class, 'getCompletedTodos');
-
-        /** @var Collection<int, Todo> $todos */
-        $todos = $method->invoke($controller, $user->id);
+        $titles = [];
+        foreach ($todos as $t) {
+            $titles[] = $t->title;
+        };
 
         $this->assertSame(
             ['後に完了したToDo', '先に完了したToDo'],
-            $todos->pluck('title')->all(),
+            $titles,
         );
     }
 }

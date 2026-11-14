@@ -35,7 +35,7 @@
                     id="due_date"
                     name="due_date"
                     type="date"
-                    value="{{ old('due_date', $todo->due_date?->format('Y-m-d')) }}"
+                    value="{{ old('due_date', $todo->due_date_string) }}"
                 >
                 @error('due_date')
                     <p>{{ $message }}</p>

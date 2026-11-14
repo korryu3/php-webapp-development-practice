@@ -19,9 +19,22 @@ readonly class ToDo {
     ) {
         if (null !== $this->due_date) {
             $this->due_date_string = new \DateTime($this->due_date)->format('Y-m-d');
+        } else {
+            $this->due_date_string = null;
         }
         if (null !== $this->completed_at) {
             $this->completed_at_string = new \DateTime($this->completed_at)->format('Y-m-d H:i:s');
+        } else {
+            $this->completed_at_string = null;
         }
+    }
+
+    public function getFillDatum(): array {
+        return [
+        'title' => $this->title,
+        'body' => $this->body,
+        'due_date' => $this->due_date,
+        'completed_at' => $this->completed_at,
+        ];
     }
 }
