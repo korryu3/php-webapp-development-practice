@@ -8,9 +8,9 @@ readonly class ToDo {
     public ?string $completed_at_string;
     
     public function __construct(
-        public int $id,
         public int $user_id,
         public string $title,
+        public ?int $id = null,
         public ?string $body = null,
         public ?string $due_date = null,
         public ?string $completed_at = null,

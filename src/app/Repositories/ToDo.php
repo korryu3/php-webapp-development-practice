@@ -75,6 +75,19 @@ class ToDo {
     }
 
     /**
+     * 情報のinsert
+     */
+    public function insert(ToDoEntity $todoEntity) {
+        $todo = new TodoModel;
+
+        $validatedData = $todoEntity->getFillDatum();
+        $todo->fill($validatedData);
+        $todo->user_id = $todoEntity->user_id;
+
+        $todo->save();
+    }
+    
+    /**
      * 情報のupdate
      */
     public function update(ToDoEntity $todoEntity) {
