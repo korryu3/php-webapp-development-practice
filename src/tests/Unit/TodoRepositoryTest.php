@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use ReflectionMethod;
 use Tests\TestCase;
 
-class TodoControllerTest extends TestCase
+class TodoRepositoryTest extends TestCase
 {
     // テストごとにDBを作り直し、他のテストデータの影響を受けないようにします。
     use RefreshDatabase;
