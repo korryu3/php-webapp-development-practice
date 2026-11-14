@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
 use App\Entities\ToDo as ToDoEntity;
+use App\UseCases\ToDoShowUseCase;
 use App\UseCases\ToDoStoreUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,6 +19,7 @@ class TodoController extends Controller
     public function __construct(
         private ToDoRepository $toDoRepository,
         private ToDoStoreUseCase $toDoStoreUseCase,
+        private ToDoShowUseCase $toDoShowUseCase,
     ) {}
 
     /**
@@ -60,7 +62,8 @@ class TodoController extends Controller
      */
     public function show(Request $request, int $todoId): View
     {
-        $todo = $this->toDoRepository->getTodo($request->user()->id, $todoId);
+        // $todo = $this->toDoRepository->getTodo($request->user()->id, $todoId);
+        $todo = $this->toDoShowUseCase->execute($request->user()->id, $todoId);
 
         return view('todos.show', compact('todo'));
     }
