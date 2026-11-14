@@ -44,7 +44,9 @@ class TodoController extends Controller
      */
     public function store(TodoRequest $request): RedirectResponse
     {
-        $toDoStoreUseCase = new ToDoStoreUseCase();
+        // $toDoStoreUseCase = new ToDoStoreUseCase();
+        // $toDoStoreUseCase = new ToDoStoreUseCase($this->toDoRepository);  // これでも動くが、下で書く
+        $toDoStoreUseCase = app(ToDoStoreUseCase::class);  // app()内のclassのconstructorで定義してるクラスがあったらnewしてくれる（依存すべて）. 今回は new ToDoStoreUseCase($this->toDoRepository); と同じことをしてくれる
         $toDoStoreUseCase->execute($request->validated(), $request->user()->id);
         
         return redirect()
