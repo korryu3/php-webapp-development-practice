@@ -17,6 +17,7 @@ class TodoController extends Controller
     // Laravelは、constructorに宣言した型を自動でnewして入れてくれる（DIが簡単にできる）
     public function __construct(
         private ToDoRepository $toDoRepository,
+        private ToDoStoreUseCase $toDoStoreUseCase,
     ) {}
 
     /**
@@ -46,9 +47,9 @@ class TodoController extends Controller
     {
         // $toDoStoreUseCase = new ToDoStoreUseCase();
         // $toDoStoreUseCase = new ToDoStoreUseCase($this->toDoRepository);  // これでも動くが、下で書く
-        $toDoStoreUseCase = app(ToDoStoreUseCase::class);  // app()内のclassのconstructorで定義してるクラスがあったらnewしてくれる（依存すべて）. 今回は new ToDoStoreUseCase($this->toDoRepository); と同じことをしてくれる
-        $toDoStoreUseCase->execute($request->validated(), $request->user()->id);
-        
+        // $toDoStoreUseCase = app(ToDoStoreUseCase::class);  // app()内のclassのconstructorで定義してるクラスがあったらnewしてくれる（依存すべて）. 今回は new ToDoStoreUseCase($this->toDoRepository); と同じことをしてくれる
+        $this->toDoStoreUseCase->execute($request->validated(), $request->user()->id);
+
         return redirect()
             ->route('top')
             ->with('success', 'ToDoを追加しました。');
