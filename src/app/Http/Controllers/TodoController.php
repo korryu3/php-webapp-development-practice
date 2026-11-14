@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
 use App\Entities\ToDo as ToDoEntity;
-// use App\Models\Todo;
 use App\UseCases\ToDoStoreUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,7 +25,6 @@ class TodoController extends Controller
      */
     public function index(Request $request): View
     {
-        // $todos = $this->getTodos($request->user()->id);
         $todos = $this->toDoRepository->getTodos($request->user()->id);
 
         return view('top', compact('todos'));
@@ -37,7 +35,6 @@ class TodoController extends Controller
      */
     public function completed(Request $request): View
     {
-        // $todos = $this->getCompletedTodos($request->user()->id);
         $todos = $this->toDoRepository->getCompletedTodos($request->user()->id);
 
         return view('todos.completed', compact('todos'));
@@ -50,19 +47,6 @@ class TodoController extends Controller
     {
         $toDoStoreUseCase = new ToDoStoreUseCase();
         $toDoStoreUseCase->execute($request->validated(), $request->user()->id);
-
-        // =================  useCase移植前の処理  =================
-        // 
-        // $todo = new Todo;
-
-        // // validated()を使うと、Form Requestで確認済みの値だけを取得できます。
-        // $todo->fill($request->validated());
-
-        // // user_idはフォームから受け取らず、ログインユーザーのIDを設定します。
-        // // これにより、別のユーザーのToDoとして登録されることを防ぎます。
-        // $todo->user_id = $request->user()->id;
-        // $todo->save();
-        // =================  useCase移植前の処理  =================
         
         return redirect()
             ->route('top')
@@ -74,8 +58,6 @@ class TodoController extends Controller
      */
     public function show(Request $request, int $todoId): View
     {
-        // $todo = $this->getTodo($request->user()->id, $todoId);
-        // $todo = (new \App\Repositories\ToDo())->getTodo($request->user()->id, $todoId);
         $todo = $this->toDoRepository->getTodo($request->user()->id, $todoId);
 
         return view('todos.show', compact('todo'));
@@ -113,8 +95,6 @@ class TodoController extends Controller
                 ->with('error', '完了済みのToDoは編集できません。');
         }
 
-        // $todo->fill($request->validated());
-        // $todo->save();
         $todoEntity = new ToDoEntity(...$request->validated(), id: $todoId, user_id: $userId);
         $this->toDoRepository->update($todoEntity);
 
@@ -139,8 +119,6 @@ class TodoController extends Controller
                 ->with('error', 'このToDoはすでに完了しています。');
         }
 
-        // $todo->completed_at = now();
-        // $todo->save();
         $this->toDoRepository->complete($userId, $todoId);
 
         return redirect()
@@ -154,9 +132,6 @@ class TodoController extends Controller
     public function destroy(Request $request, int $todoId): RedirectResponse
     {
         $userId = $request->user()->id;
-        // $todo = $this->getTodo($userId, $todoId);
-
-        // $todo->delete();
         $this->toDoRepository->delete($userId, $todoId);
 
         return redirect()
@@ -174,48 +149,4 @@ class TodoController extends Controller
     {
         $todo = $this->toDoRepository->getTodo($userId, $todoId);
         return $todo;
-
-        // return Todo::query()
-        //     ->where('user_id', $userId)
-        //     ->findOrFail($todoId);
     }
-
-    // /**
-    //  * 指定したユーザーのToDo一覧を取得します。
-    //  *
-    //  * 後の授業で、このデータ取得処理をRepositoryへ移動する予定です。
-    //  * そのため、現時点ではController内のprivateメソッドに分けています。
-    //  *
-    //  * @return Collection<int, Todo>
-    //  */
-    // private function getTodos(int $userId): Collection
-    // {
-    //     // 他のユーザーのToDoを取得しないよう、ユーザーIDで絞り込みます。
-    //     // TopPageには未完了のToDoだけを表示します。
-    //     // MySQLでは日付の昇順にすると、期限がNULLのToDoが先頭に並びます。
-    //     // 期限が同じ場合は、並び順が一定になるようIDの昇順で取得します。
-    //     return Todo::query()
-    //         ->where('user_id', $userId)
-    //         ->whereNull('completed_at')
-    //         ->orderBy('due_date')
-    //         ->orderBy('id')
-    //         ->get();
-    // }
-
-    // /**
-    //  * 指定したユーザーの完了済みToDo一覧を取得します。
-    //  *
-    //  * @return Collection<int, Todo>
-    //  */
-    // private function getCompletedTodos(int $userId): Collection
-    // {
-    //     // 完了済みのToDoだけを、最近完了した順に取得します。
-    //     // 完了日時が同じ場合は、並び順が一定になるようIDの昇順にします。
-    //     return Todo::query()
-    //         ->where('user_id', $userId)
-    //         ->whereNotNull('completed_at')
-    //         ->orderByDesc('completed_at')
-    //         ->orderBy('id')
-    //         ->get();
-    // }
-}
