@@ -14,11 +14,10 @@ use Illuminate\View\View;
 
 class TodoController extends Controller
 {
-
-    private ToDoRepository $toDoRepository;
-    public function __construct() {
-        $this->toDoRepository = new ToDoRepository();
-    }
+    // Laravelは、constructorに宣言した型を自動でnewして入れてくれる（DIが簡単にできる）
+    public function __construct(
+        private ToDoRepository $toDoRepository,
+    ) {}
 
     /**
      * ログインユーザーのToDo一覧を表示します。
