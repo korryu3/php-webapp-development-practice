@@ -7,7 +7,7 @@ namespace App\Repositories;
 use App\Models\Todo as TodoModel;
 use App\Entities\ToDo as ToDoEntity;
 
-class ToDo {
+class ToDo implements ToDoInterface {
     /**
      * 指定したユーザーのToDoを1件取得します。
      *

@@ -3,15 +3,14 @@ declare(strict_types=1);
 
 namespace App\UseCases;
 
-use App\Models\Todo;
-use App\Repositories\ToDo as ToDoRepository;
+// use App\Models\Todo;
+use App\Repositories\ToDoInterface as ToDoRepositoryInterface;
 use App\Entities\ToDo as ToDoEntity;
 
 class ToDoStoreUseCase {
-    private ToDoRepository $toDoRepository;
-    public function __construct() {
-        $this->toDoRepository = new ToDoRepository();
-    }
+    public function __construct(
+        private ToDoRepositoryInterface $toDoRepository,
+    ) {}
 
     // 実行のエントリーポイントの命名例
     // public function handle() {}
