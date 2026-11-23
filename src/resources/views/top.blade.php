@@ -69,7 +69,7 @@
                                 </a>
                             </td>
                             <td>{{ $todo->due_date_string ?? '未設定' }}</td>
-                            <td>{{ $todo->completed_at === null ? '未完了' : '完了' }}</td>
+                            <td>{{ !$todo->isCompleted() ? '未完了' : '完了' }}</td>
                         </tr>
                     @empty
                         <tr>

@@ -76,7 +76,7 @@ class TodoController extends Controller
         $todo = $this->getTodo($request->user()->id, $todoId);
 
         // 完了済みのToDoは編集画面を表示せず、詳細画面へ戻します。
-        if ($todo->completed_at !== null) {
+        if ($todo->isCompleted()) {
             return redirect()
                 ->route('todos.show', ['todoId' => $todo->id])
                 ->with('error', '完了済みのToDoは編集できません。');
@@ -94,7 +94,7 @@ class TodoController extends Controller
         $todo = $this->getTodo($userId, $todoId);
 
         // URLを直接操作された場合も、完了済みのToDoは更新しません。
-        if ($todo->completed_at !== null) {
+        if ($todo->isCompleted()) {
             return redirect()
                 ->route('todos.show', ['todoId' => $todo->id])
                 ->with('error', '完了済みのToDoは編集できません。');
@@ -118,7 +118,7 @@ class TodoController extends Controller
         $todo = $this->getTodo($userId, $todoId);
 
         // 完了日時を上書きしないため、完了済みの場合はsave()を呼びません。
-        if ($todo->completed_at !== null) {
+        if ($todo->isCompleted()) {
             return redirect()
                 ->route('todos.show', ['todoId' => $todo->id])
                 ->with('error', 'このToDoはすでに完了しています。');

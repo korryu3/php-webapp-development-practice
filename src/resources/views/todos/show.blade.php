@@ -34,7 +34,7 @@
             <p>{{ $todo->due_date_string ?? '未設定' }}</p>
         </section>
 
-        @if ($todo->completed_at === null)
+        @if (!$todo->isCompleted())
             <form method="GET" action="{{ route('todos.edit', ['todoId' => $todo->id]) }}">
                 <button type="submit">編集</button>
             </form>
