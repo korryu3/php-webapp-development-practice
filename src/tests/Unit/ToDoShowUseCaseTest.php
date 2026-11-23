@@ -8,7 +8,7 @@ use App\Repositories\ToDo;
 use App\Repositories\ToDoInterface;
 use App\Repositories\ToDoFake;
 use App\UseCases\ToDoShowUseCase;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class TodoShowUseCaseTest extends TestCase {
 
