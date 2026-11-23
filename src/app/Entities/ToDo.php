@@ -29,6 +29,10 @@ readonly class ToDo {
         }
     }
 
+    public function isCompleted(): bool {
+        return $this->completed_at !== null;
+    }
+
     public function getFillDatum(): array {
         return [
         'title' => $this->title,
