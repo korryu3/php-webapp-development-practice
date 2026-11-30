@@ -19,9 +19,8 @@ class ToDo {
         get {
             if (null !== $this->due_date) {
                 return new \DateTime($this->due_date)->format('Y-m-d');
-            } else {
-                return null;
             }
+            return null;
         }
     }
 
@@ -29,9 +28,8 @@ class ToDo {
         get {
             if (null !== $this->completed_at) {
                 return new \DateTime($this->completed_at)->format('Y-m-d H:i:s');
-            } else {
-                return null;
             }
+            return null;
         }
     }
 
