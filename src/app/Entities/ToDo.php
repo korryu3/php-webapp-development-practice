@@ -4,9 +4,6 @@ declare(strict_types=1);
 namespace App\Entities;
 
 class ToDo {
-    public ?string $due_date_string;
-    public ?string $completed_at_string;
-    
     public function __construct(
         public private(set) int $user_id,
         public private(set) string $title,
@@ -16,16 +13,25 @@ class ToDo {
         public private(set) ?string $completed_at = null,
         public private(set) ?string $created_at = null,
         public private(set) ?string $updated_at = null,
-    ) {
-        if (null !== $this->due_date) {
-            $this->due_date_string = new \DateTime($this->due_date)->format('Y-m-d');
-        } else {
-            $this->due_date_string = null;
+    ) {}
+
+    public ?string $due_date_string {
+        get {
+            if (null !== $this->due_date) {
+                return new \DateTime($this->due_date)->format('Y-m-d');
+            } else {
+                return null;
+            }
         }
-        if (null !== $this->completed_at) {
-            $this->completed_at_string = new \DateTime($this->completed_at)->format('Y-m-d H:i:s');
-        } else {
-            $this->completed_at_string = null;
+    }
+
+    public ?string $completed_at_string {
+        get {
+            if (null !== $this->completed_at) {
+                return new \DateTime($this->completed_at)->format('Y-m-d H:i:s');
+            } else {
+                return null;
+            }
         }
     }
 
