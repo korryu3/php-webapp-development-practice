@@ -3,19 +3,19 @@ declare(strict_types=1);
 
 namespace App\Entities;
 
-readonly class ToDo {
+class ToDo {
     public ?string $due_date_string;
     public ?string $completed_at_string;
     
     public function __construct(
-        public int $user_id,
-        public string $title,
-        public ?int $id = null,
-        public ?string $body = null,
-        public ?string $due_date = null,
-        public ?string $completed_at = null,
-        public ?string $created_at = null,
-        public ?string $updated_at = null,
+        public private(set) int $user_id,
+        public private(set) string $title,
+        public private(set) ?int $id = null,
+        public private(set) ?string $body = null,
+        public private(set) ?string $due_date = null,
+        public private(set) ?string $completed_at = null,
+        public private(set) ?string $created_at = null,
+        public private(set) ?string $updated_at = null,
     ) {
         if (null !== $this->due_date) {
             $this->due_date_string = new \DateTime($this->due_date)->format('Y-m-d');
