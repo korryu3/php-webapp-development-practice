@@ -38,6 +38,9 @@ class ToDo {
     }
 
     public function edit(string $title, ?string $body, ?string $due_date): void {
+        if ($this->isCompleted()) {
+            throw new ToDoAlreadyCompletedException("完了済みのToDoは編集できません。");
+        }
         $this->title = $title;
         $this->body = $body;
         $this->due_date = $due_date;

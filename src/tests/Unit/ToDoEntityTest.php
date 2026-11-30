@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
+use App\Entities\ToDoAlreadyCompletedException;
 use PHPUnit\Framework\TestCase;
 
 class ToDoEntityTest extends TestCase {
@@ -59,5 +60,26 @@ class ToDoEntityTest extends TestCase {
         $toDoEntity = new ToDoEntity(user_id: 456, title: "title");
         $this->assertSame(null, $toDoEntity->completed_at);
         $this->assertSame(null, $toDoEntity->completed_at_string);
+    }
+
+    public function test_edit_completed_todo_throw_ToDoAlreadyCompletedException(): void {
+        $toDoEntity = new ToDoEntity(id: 123, user_id: 456, title: "title", body: "body", due_date: "2026-03-01", created_at: "2026-01-01", updated_at: "2026-02-01", completed_at: "2026-02-02");
+
+        try {            
+            $toDoEntity->edit(title: "edit title", body: "edit body", due_date: "2026-04-01");
+            $this->fail("ToDoAlreadyCompletedExceptionが呼ばれていません");
+        } catch (ToDoAlreadyCompletedException) {
+            // 例外なら期待通り
+        }
+
+        $this->assertSame(123, $toDoEntity->id);
+        $this->assertSame(456, $toDoEntity->user_id);
+        $this->assertSame("title", $toDoEntity->title);
+        $this->assertSame("body", $toDoEntity->body);
+        $this->assertSame("2026-03-01", $toDoEntity->due_date);
+        $this->assertSame("2026-03-01", $toDoEntity->due_date_string);
+        $this->assertSame("2026-02-02", $toDoEntity->completed_at);
+        $this->assertSame("2026-01-01", $toDoEntity->created_at);
+        $this->assertSame("2026-02-01", $toDoEntity->updated_at);
     }
 }
