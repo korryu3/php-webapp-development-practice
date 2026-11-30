@@ -37,6 +37,12 @@ class ToDo {
         return $this->completed_at !== null;
     }
 
+    public function edit(string $title, ?string $body, ?string $due_date): void {
+        $this->title = $title;
+        $this->body = $body;
+        $this->due_date = $due_date;
+    }
+
     public function getFillDatum(): array {
         return [
         'title' => $this->title,
