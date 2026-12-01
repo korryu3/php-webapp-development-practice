@@ -4,9 +4,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
-use App\Repositories\ToDo;
-use App\Repositories\ToDoInterface;
-use App\Repositories\ToDoFake;
+use App\UseCases\ToDoRepositoryInterface;
 use App\UseCases\ToDoShowUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -24,7 +22,7 @@ class TodoShowUseCaseTest extends TestCase {
             "completed_at" => null,
         ];
 
-        $mock = $this->createMock(ToDo::class);
+        $mock = $this->createMock(\App\Repositories\ToDo::class);
         // $mock = $this->createMock(ToDoInterface::class);  // これでも作成可能
         // var_dump($mocok::class);  // 一時インスタンスが作られる
 
@@ -54,7 +52,7 @@ class TodoShowUseCaseTest extends TestCase {
             "completed_at" => null,
         ];
         
-        $stub = $this->createStub(ToDo::class);
+        $stub = $this->createStub(\App\Repositories\ToDo::class);
         // $stub = $this->createStub(ToDoInterface::class);  // これでも作れるw
         // var_dump($stub::class);  // 一時インスタンスが作られる
 
@@ -76,7 +74,7 @@ class TodoShowUseCaseTest extends TestCase {
     // 外でRepositoryを実装する形で定義したToDoのFake classを使ったテスト。ただ、あまり使わない
     public function test_get_todo(): void {
 
-        $toDoFake = new ToDoFake();
+        $toDoFake = new \App\Repositories\ToDoFake();
         $useCase = new ToDoShowUseCase($toDoFake);
 
         $r = $useCase->execute(1, 2);

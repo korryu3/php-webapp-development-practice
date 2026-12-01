@@ -4,14 +4,14 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
-use App\Repositories\ToDo as ToDoRepository;
+use App\UseCases\ToDoRepositoryInterface;
 use App\UseCases\ToDoDeleteUseCase;
 use PHPUnit\Framework\TestCase;
 
 class TodoDeleteUseCaseTest extends TestCase {
 
     public function test_ToDoをdeleteするとrepositoryのdeleteが呼ばれる(): void {
-        $mock = $this->createMock(ToDoRepository::class);
+        $mock = $this->createMock(ToDoRepositoryInterface::class);
 
         $mock->expects($this->once())
             ->method('delete')
