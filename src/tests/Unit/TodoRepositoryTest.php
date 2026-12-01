@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Entities\ToDo as ToDoEntity;
 use App\Repositories\ToDo as ToDoRepository;
 use App\Models\Todo;
 use App\Models\User;
@@ -148,6 +149,29 @@ class TodoRepositoryTest extends TestCase
         $this->assertSame(
             ['後に完了したToDo', '先に完了したToDo'],
             $titles,
+        );
+    }
+
+    public function test_repositoryのupdateにcompleted_atを入れたentityを渡すとcompleted_atがDBに保存される(): void
+    {
+        $user = User::factory()->create();
+        
+        $todo = new Todo;
+        $todo->user_id = $user->id;
+        $todo->title = "未完了のToDo";
+        $todo->save();
+
+        $toDoRepository = new ToDoRepository();
+        $todoEntity = new ToDoEntity(id: $todo->id, user_id: $user->id, title: $todo->title, completed_at: "2026-04-01");
+        $toDoRepository->update($todoEntity);
+
+        $updatedTodo = Todo::query()
+            ->where('user_id', $user->id)
+            ->findOrFail($todo->id);
+
+        $this->assertSame(
+            "2026-04-01 00:00:00",
+            $updatedTodo->completed_at?->format('Y-m-d H:i:s'),
         );
     }
 }

@@ -97,6 +97,7 @@ class ToDo implements ToDoInterface {
 
         $validatedData = $todoEntity->getFillDatum();
         $todo->fill($validatedData);
+        $todo->completed_at = $validatedData['completed_at'];
         $todo->save();  // upsert
     }
 
