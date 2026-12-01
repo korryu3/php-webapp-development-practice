@@ -6,10 +6,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TodoRequest;
 use App\Entities\ToDo as ToDoEntity;
 use App\Entities\ToDoAlreadyCompletedException;
+use App\UseCases\ToDoCompleteUseCase;
+use App\UseCases\ToDoDeleteUseCase;
 use App\UseCases\ToDoShowUseCase;
 use App\UseCases\ToDoStoreUseCase;
 use App\UseCases\ToDoUpdateUseCase;
-use App\UseCases\ToDoCompleteUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class TodoController extends Controller
         private ToDoShowUseCase $toDoShowUseCase,
         private ToDoUpdateUseCase $toDoUpdateUseCase,
         private ToDoCompleteUseCase $toDoCompleteUseCase,
+        private ToDoDeleteUseCase $toDoDeleteUseCase,
     ) {}
 
     /**
@@ -133,7 +135,7 @@ class TodoController extends Controller
     public function destroy(Request $request, int $todoId): RedirectResponse
     {
         $userId = $request->user()->id;
-        $this->toDoRepository->delete($userId, $todoId);
+        $this->toDoDeleteUseCase->execute($userId, $todoId);
 
         return redirect()
             ->route('top')
