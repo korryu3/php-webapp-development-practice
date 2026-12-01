@@ -125,4 +125,15 @@ class ToDoEntityTest extends TestCase {
         $this->assertSame("2026-01-01", $toDoEntity->created_at);
         $this->assertSame("2026-02-01", $toDoEntity->updated_at);
     }
+
+    // canEdit
+    public function test_未完了なら編集できる(): void {
+        $toDoEntity = $this->makeToDo();
+        $this->assertSame(true, $toDoEntity->canEdit());
+    }
+
+    public function test_完了済みなら編集できない(): void {
+        $toDoEntity = $this->makeToDo(completed_at: "2026-04-01");
+        $this->assertSame(false, $toDoEntity->canEdit());
+    }
 }

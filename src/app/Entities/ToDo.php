@@ -37,15 +37,19 @@ class ToDo {
         return $this->completed_at !== null;
     }
 
+    public function canEdit(): bool {
+        return !$this->isCompleted();
+    }
+
     public function edit(string $title, ?string $body, ?string $due_date): void {
-        if ($this->isCompleted()) {
+        if (!$this->canEdit()) {
             throw new ToDoAlreadyCompletedException("完了済みのToDoは編集できません。");
         }
         $this->title = $title;
         $this->body = $body;
         $this->due_date = $due_date;
     }
-    
+
     public function complete(string $completed_at): void {
         if ($this->isCompleted()) {
             throw new ToDoAlreadyCompletedException("完了済みのToDoは完了にできません。");
