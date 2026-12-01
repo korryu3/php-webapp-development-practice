@@ -9,6 +9,7 @@ use App\Entities\ToDoAlreadyCompletedException;
 use App\UseCases\ToDoShowUseCase;
 use App\UseCases\ToDoStoreUseCase;
 use App\UseCases\ToDoUpdateUseCase;
+use App\UseCases\ToDoCompleteUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,7 @@ class TodoController extends Controller
         private ToDoStoreUseCase $toDoStoreUseCase,
         private ToDoShowUseCase $toDoShowUseCase,
         private ToDoUpdateUseCase $toDoUpdateUseCase,
+        private ToDoCompleteUseCase $toDoCompleteUseCase,
     ) {}
 
     /**
@@ -112,20 +114,16 @@ class TodoController extends Controller
      */
     public function complete(Request $request, int $todoId): RedirectResponse
     {
-        $userId = $request->user()->id;
-        $todo = $this->getTodo($userId, $todoId);
-
-        // 完了日時を上書きしないため、完了済みの場合はsave()を呼びません。
-        if ($todo->isCompleted()) {
+        try {
+            $this->toDoCompleteUseCase->execute($request->user()->id, $todoId, now()->format('Y-m-d H:i:s'));
+        } catch (ToDoAlreadyCompletedException) {
             return redirect()
-                ->route('todos.show', ['todoId' => $todo->id])
+                ->route('todos.show', ['todoId' => $todoId])
                 ->with('error', 'このToDoはすでに完了しています。');
         }
 
-        $this->toDoRepository->complete($userId, $todoId);
-
         return redirect()
-            ->route('todos.show', ['todoId' => $todo->id])
+            ->route('todos.show', ['todoId' => $todoId])
             ->with('success', 'ToDoを完了しました。');
     }
 
