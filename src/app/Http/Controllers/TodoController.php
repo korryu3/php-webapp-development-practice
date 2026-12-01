@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
-use App\Entities\ToDo as ToDoEntity;
 use App\Entities\ToDoAlreadyCompletedException;
 use App\UseCases\ToDoCompletedUseCase;
 use App\UseCases\ToDoCompleteUseCase;
@@ -13,8 +12,6 @@ use App\UseCases\ToDoIndexUseCase;
 use App\UseCases\ToDoShowUseCase;
 use App\UseCases\ToDoStoreUseCase;
 use App\UseCases\ToDoUpdateUseCase;
-use App\Repositories\ToDo as ToDoRepository;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,7 +20,6 @@ class TodoController extends Controller
 {
     // Laravelは、constructorに宣言した型を自動でnewして入れてくれる（DIが簡単にできる）
     public function __construct(
-        private ToDoRepository $toDoRepository,
         private ToDoStoreUseCase $toDoStoreUseCase,
         private ToDoShowUseCase $toDoShowUseCase,
         private ToDoUpdateUseCase $toDoUpdateUseCase,
@@ -58,9 +54,6 @@ class TodoController extends Controller
      */
     public function store(TodoRequest $request): RedirectResponse
     {
-        // $toDoStoreUseCase = new ToDoStoreUseCase();
-        // $toDoStoreUseCase = new ToDoStoreUseCase($this->toDoRepository);  // これでも動くが、下で書く
-        // $toDoStoreUseCase = app(ToDoStoreUseCase::class);  // app()内のclassのconstructorで定義してるクラスがあったらnewしてくれる（依存すべて）. 今回は new ToDoStoreUseCase($this->toDoRepository); と同じことをしてくれる
         $this->toDoStoreUseCase->execute($request->validated(), $request->user()->id);
 
         return redirect()
@@ -85,7 +78,7 @@ class TodoController extends Controller
     {
         $todo = $this->toDoShowUseCase->execute($request->user()->id, $todoId);
 
-        // 完了済みのToDoは編集画面を表示せず、詳細画面へ戻します。
+        // 編集できないToDoは編集画面を表示せず、詳細画面へ戻します。
         if (!$todo->canEdit()) {
             return redirect()
                 ->route('todos.show', ['todoId' => $todo->id])
@@ -137,8 +130,7 @@ class TodoController extends Controller
      */
     public function destroy(Request $request, int $todoId): RedirectResponse
     {
-        $userId = $request->user()->id;
-        $this->toDoDeleteUseCase->execute($userId, $todoId);
+        $this->toDoDeleteUseCase->execute($request->user()->id, $todoId);
 
         return redirect()
             ->route('top')
