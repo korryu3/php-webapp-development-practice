@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TodoRequest;
 use App\Entities\ToDo as ToDoEntity;
+use App\Entities\ToDoAlreadyCompletedException;
 use App\UseCases\ToDoShowUseCase;
 use App\UseCases\ToDoStoreUseCase;
+use App\UseCases\ToDoUpdateUseCase;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +22,7 @@ class TodoController extends Controller
         private ToDoRepository $toDoRepository,
         private ToDoStoreUseCase $toDoStoreUseCase,
         private ToDoShowUseCase $toDoShowUseCase,
+        private ToDoUpdateUseCase $toDoUpdateUseCase,
     ) {}
 
     /**
@@ -90,22 +93,30 @@ class TodoController extends Controller
      */
     public function update(TodoRequest $request, int $todoId): RedirectResponse
     {
-        $userId = $request->user()->id;
-        $todo = $this->getTodo($userId, $todoId);
+        // $userId = $request->user()->id;
+        // $todo = $this->getTodo($userId, $todoId);
 
-        // URLを直接操作された場合も、完了済みのToDoは更新しません。
-        if ($todo->isCompleted()) {
+        // // URLを直接操作された場合も、完了済みのToDoは更新しません。
+        // if ($todo->isCompleted()) {
+        //     return redirect()
+        //         ->route('todos.show', ['todoId' => $todo->id])
+        //         ->with('error', '完了済みのToDoは編集できません。');
+        // }
+
+        // $todoEntity = new ToDoEntity(...$request->validated(), id: $todoId, user_id: $userId);
+        // $this->toDoRepository->update($todoEntity);
+
+        $validated = $request->validated();    
+        try {
+            $this->toDoUpdateUseCase->execute($request->user()->id, $todoId, $validated['title'], $validated['body'], $validated['due_date']);
+        } catch (ToDoAlreadyCompletedException) {
             return redirect()
-                ->route('todos.show', ['todoId' => $todo->id])
+                ->route('todos.show', ['todoId' => $todoId])
                 ->with('error', '完了済みのToDoは編集できません。');
         }
 
-        $todoEntity = new ToDoEntity(...$request->validated(), id: $todoId, user_id: $userId);
-        $this->toDoRepository->update($todoEntity);
-
-
         return redirect()
-            ->route('todos.show', ['todoId' => $todo->id])
+            ->route('todos.show', ['todoId' => $todoId])
             ->with('success', 'ToDoを更新しました。');
     }
 
