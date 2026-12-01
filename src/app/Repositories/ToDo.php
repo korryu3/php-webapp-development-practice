@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 // RepositoryだけでModelsを使ってる状態にしたい！
-use App\Models\Todo as TodoModel;
-use App\Entities\ToDo as ToDoEntity;
 
-class ToDo implements ToDoInterface {
+use App\Entities\ToDo as ToDoEntity;
+use App\Models\Todo as TodoModel;
+use App\UseCases\ToDoRepositoryInterface;
+
+class ToDo implements ToDoRepositoryInterface {
     /**
      * 指定したユーザーのToDoを1件取得します。
      *

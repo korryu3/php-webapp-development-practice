@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Repositories\ToDoInterface as ToDoRepositoryInterface;
+use App\UseCases\ToDoRepositoryInterface;
 use App\Repositories\ToDo as ToDoRepository;
 use Illuminate\Support\ServiceProvider;
 

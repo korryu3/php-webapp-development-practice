@@ -1,12 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Repositories;
+namespace App\UseCases;
 
-// RepositoryだけでModelsを使ってる状態にしたい！
 use App\Entities\ToDo as ToDoEntity;
 
-interface ToDoInterface {
+interface ToDoRepositoryInterface {
     public function getTodo(int $userId, int $todoId): ToDoEntity;
 
     /**
@@ -37,5 +36,4 @@ interface ToDoInterface {
      * 削除
      */
     public function delete(int $userId, int $todoId);
-    
 }

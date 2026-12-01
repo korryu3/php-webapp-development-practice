@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Entities\ToDo as ToDoEntity;
+use App\UseCases\ToDoRepositoryInterface;
 
-class ToDoFake implements ToDoInterface {
+class ToDoFake implements ToDoRepositoryInterface {
 
     public function getToDoDatum(): array {
         return [

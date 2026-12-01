@@ -3,8 +3,7 @@ declare(strict_types=1);
 
 namespace App\UseCases;
 
-// use App\Models\Todo;
-use App\Repositories\ToDoInterface as ToDoRepositoryInterface;
+use App\UseCases\ToDoRepositoryInterface;
 use App\Entities\ToDo as ToDoEntity;
 
 class ToDoStoreUseCase {
