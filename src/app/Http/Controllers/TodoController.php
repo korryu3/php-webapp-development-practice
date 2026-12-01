@@ -73,7 +73,6 @@ class TodoController extends Controller
      */
     public function show(Request $request, int $todoId): View
     {
-        // $todo = $this->toDoRepository->getTodo($request->user()->id, $todoId);
         $todo = $this->toDoShowUseCase->execute($request->user()->id, $todoId);
 
         return view('todos.show', compact('todo'));
@@ -84,10 +83,10 @@ class TodoController extends Controller
      */
     public function edit(Request $request, int $todoId): View|RedirectResponse
     {
-        $todo = $this->getTodo($request->user()->id, $todoId);
+        $todo = $this->toDoShowUseCase->execute($request->user()->id, $todoId);
 
         // 完了済みのToDoは編集画面を表示せず、詳細画面へ戻します。
-        if ($todo->isCompleted()) {
+        if (!$todo->canEdit()) {
             return redirect()
                 ->route('todos.show', ['todoId' => $todo->id])
                 ->with('error', '完了済みのToDoは編集できません。');
@@ -144,17 +143,5 @@ class TodoController extends Controller
         return redirect()
             ->route('top')
             ->with('success', 'ToDoを削除しました。');
-    }
-
-    /**
-     * 指定したユーザーのToDoを1件取得します。
-     *
-     * URLのIDだけで検索すると、他のユーザーのToDoも取得できてしまいます。
-     * ログインユーザーのIDでも絞り込み、見つからない場合は404を返します。
-     */
-    private function getTodo(int $userId, int $todoId): ToDoEntity
-    {
-        $todo = $this->toDoRepository->getTodo($userId, $todoId);
-        return $todo;
     }
 }
