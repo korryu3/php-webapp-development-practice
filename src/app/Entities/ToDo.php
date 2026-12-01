@@ -45,6 +45,13 @@ class ToDo {
         $this->body = $body;
         $this->due_date = $due_date;
     }
+    
+    public function complete(string $completed_at): void {
+        if ($this->isCompleted()) {
+            throw new ToDoAlreadyCompletedException("完了済みのToDoは完了にできません。");
+        }
+        $this->completed_at = $completed_at;
+    }
 
     public function getFillDatum(): array {
         return [
