@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
-use App\UseCases\ToDoRepositoryInterface;
+use App\UseCases\Repositories\ToDoRepositoryInterface;
 use App\UseCases\ToDoDeleteUseCase;
 use PHPUnit\Framework\TestCase;
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\UseCases;
+namespace App\UseCases\Repositories;
 
 use App\Entities\ToDo as ToDoEntity;
 

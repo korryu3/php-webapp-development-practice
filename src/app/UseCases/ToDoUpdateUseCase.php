@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\UseCases;
 
-use App\UseCases\ToDoRepositoryInterface;
+use App\UseCases\Repositories\ToDoRepositoryInterface;
 use App\Entities\ToDo as ToDoEntity;
 
 class ToDoUpdateUseCase {

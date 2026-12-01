@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
-use App\Repositories\ToDo as ToDoRepository;
+use App\Infrastructure\EloquentToDoRepository;
 use App\Models\Todo;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use ReflectionMethod;
 use Tests\TestCase;
 
-class TodoRepositoryTest extends TestCase
+class EloquentToDoRepositoryTest extends TestCase
 {
     // テストごとにDBを作り直し、他のテストデータの影響を受けないようにします。
     use RefreshDatabase;
@@ -77,7 +77,7 @@ class TodoRepositoryTest extends TestCase
             ],
         ]);
 
-        $toDoRepository = new ToDoRepository();
+        $toDoRepository = new EloquentToDoRepository();
         $todos = $toDoRepository->getTodos($user->id);
 
         $titles = [];
@@ -138,7 +138,7 @@ class TodoRepositoryTest extends TestCase
             ],
         ]);
 
-        $toDoRepository = new ToDoRepository();
+        $toDoRepository = new EloquentToDoRepository();
         $todos = $toDoRepository->getCompletedTodos($user->id);
 
         $titles = [];
@@ -161,7 +161,7 @@ class TodoRepositoryTest extends TestCase
         $todo->title = "未完了のToDo";
         $todo->save();
 
-        $toDoRepository = new ToDoRepository();
+        $toDoRepository = new EloquentToDoRepository();
         $todoEntity = new ToDoEntity(id: $todo->id, user_id: $user->id, title: $todo->title, completed_at: "2026-04-01");
         $toDoRepository->update($todoEntity);
 

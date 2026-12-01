@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\UseCases\ToDoRepositoryInterface;
-use App\Repositories\ToDo as ToDoRepository;
+use App\UseCases\Repositories\ToDoRepositoryInterface;
+use App\Infrastructure\EloquentToDoRepository;
 use Illuminate\Support\ServiceProvider;
 
 
@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
         // app()でinterfaceはnewできないので、そのinterfaceが入ってきたときにdefaultでnewしてくれる(紐付ける)classが設定できる
         $this->app->bind(
             ToDoRepositoryInterface::class,
-            ToDoRepository::class,
+            EloquentToDoRepository::class,
         );
     }
 

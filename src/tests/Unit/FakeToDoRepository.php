@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Repositories;
+namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
-use App\UseCases\ToDoRepositoryInterface;
+use App\UseCases\Repositories\ToDoRepositoryInterface;
 
-class ToDoFake implements ToDoRepositoryInterface {
+class FakeToDoRepository implements ToDoRepositoryInterface {
 
     public function getToDoDatum(): array {
         return [

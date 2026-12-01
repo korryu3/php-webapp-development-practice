@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Repositories;
+namespace App\Infrastructure;
 
 // RepositoryだけでModelsを使ってる状態にしたい！
 
 use App\Entities\ToDo as ToDoEntity;
 use App\Models\Todo as TodoModel;
-use App\UseCases\ToDoRepositoryInterface;
+use App\UseCases\Repositories\ToDoRepositoryInterface;
 
-class ToDo implements ToDoRepositoryInterface {
+class EloquentToDoRepository implements ToDoRepositoryInterface {
     /**
      * 指定したユーザーのToDoを1件取得します。
      *

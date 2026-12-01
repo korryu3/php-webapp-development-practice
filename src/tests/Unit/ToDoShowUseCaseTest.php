@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Entities\ToDo as ToDoEntity;
-use App\UseCases\ToDoRepositoryInterface;
+use App\UseCases\Repositories\ToDoRepositoryInterface;
 use App\UseCases\ToDoShowUseCase;
 use PHPUnit\Framework\TestCase;
 
@@ -74,7 +74,7 @@ class TodoShowUseCaseTest extends TestCase {
     // 外でRepositoryを実装する形で定義したToDoのFake classを使ったテスト。ただ、あまり使わない
     public function test_get_todo(): void {
 
-        $toDoFake = new \App\Repositories\ToDoFake();
+        $toDoFake = new FakeToDoRepository();
         $useCase = new ToDoShowUseCase($toDoFake);
 
         $r = $useCase->execute(1, 2);
