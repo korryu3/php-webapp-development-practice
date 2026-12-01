@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TodoRequest;
 use App\Entities\ToDo as ToDoEntity;
 use App\Entities\ToDoAlreadyCompletedException;
+use App\UseCases\ToDoCompletedUseCase;
 use App\UseCases\ToDoCompleteUseCase;
 use App\UseCases\ToDoDeleteUseCase;
 use App\UseCases\ToDoIndexUseCase;
@@ -29,6 +30,7 @@ class TodoController extends Controller
         private ToDoCompleteUseCase $toDoCompleteUseCase,
         private ToDoDeleteUseCase $toDoDeleteUseCase,
         private ToDoIndexUseCase $toDoIndexUseCase,
+        private ToDoCompletedUseCase $toDoCompletedUseCase,
     ) {}
 
     /**
@@ -46,7 +48,7 @@ class TodoController extends Controller
      */
     public function completed(Request $request): View
     {
-        $todos = $this->toDoRepository->getCompletedTodos($request->user()->id);
+        $todos = $this->toDoCompletedUseCase->execute($request->user()->id);
 
         return view('todos.completed', compact('todos'));
     }
