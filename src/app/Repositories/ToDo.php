@@ -102,19 +102,6 @@ class ToDo implements ToDoInterface {
     }
 
     /**
-     * 完了
-     */
-    public function complete(int $userId, int $todoId) {
-
-        $todo = TodoModel::query()
-            ->where('user_id', $userId)
-            ->findOrFail($todoId);
-
-        $todo->completed_at = now();
-        $todo->save();        
-    }
-
-    /**
      * 削除
      */
     public function delete(int $userId, int $todoId) {

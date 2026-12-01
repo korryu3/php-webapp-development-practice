@@ -34,11 +34,6 @@ interface ToDoInterface {
     public function update(ToDoEntity $todoEntity);
 
     /**
-     * 完了
-     */
-    public function complete(int $userId, int $todoId);
-
-    /**
      * 削除
      */
     public function delete(int $userId, int $todoId);
