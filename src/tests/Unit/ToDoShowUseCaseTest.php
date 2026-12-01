@@ -22,7 +22,7 @@ class TodoShowUseCaseTest extends TestCase {
             "completed_at" => null,
         ];
 
-        $mock = $this->createMock(\App\Repositories\ToDo::class);
+        $mock = $this->createMock(ToDoRepositoryInterface::class);
         // $mock = $this->createMock(ToDoInterface::class);  // これでも作成可能
         // var_dump($mocok::class);  // 一時インスタンスが作られる
 
@@ -52,7 +52,7 @@ class TodoShowUseCaseTest extends TestCase {
             "completed_at" => null,
         ];
         
-        $stub = $this->createStub(\App\Repositories\ToDo::class);
+        $stub = $this->createStub(ToDoRepositoryInterface::class);
         // $stub = $this->createStub(ToDoInterface::class);  // これでも作れるw
         // var_dump($stub::class);  // 一時インスタンスが作られる
 
