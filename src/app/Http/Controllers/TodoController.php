@@ -8,6 +8,7 @@ use App\Entities\ToDo as ToDoEntity;
 use App\Entities\ToDoAlreadyCompletedException;
 use App\UseCases\ToDoCompleteUseCase;
 use App\UseCases\ToDoDeleteUseCase;
+use App\UseCases\ToDoIndexUseCase;
 use App\UseCases\ToDoShowUseCase;
 use App\UseCases\ToDoStoreUseCase;
 use App\UseCases\ToDoUpdateUseCase;
@@ -27,6 +28,7 @@ class TodoController extends Controller
         private ToDoUpdateUseCase $toDoUpdateUseCase,
         private ToDoCompleteUseCase $toDoCompleteUseCase,
         private ToDoDeleteUseCase $toDoDeleteUseCase,
+        private ToDoIndexUseCase $toDoIndexUseCase,
     ) {}
 
     /**
@@ -34,7 +36,7 @@ class TodoController extends Controller
      */
     public function index(Request $request): View
     {
-        $todos = $this->toDoRepository->getTodos($request->user()->id);
+        $todos = $this->toDoIndexUseCase->execute($request->user()->id);
 
         return view('top', compact('todos'));
     }
