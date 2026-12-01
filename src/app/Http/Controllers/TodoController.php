@@ -93,19 +93,6 @@ class TodoController extends Controller
      */
     public function update(TodoRequest $request, int $todoId): RedirectResponse
     {
-        // $userId = $request->user()->id;
-        // $todo = $this->getTodo($userId, $todoId);
-
-        // // URLを直接操作された場合も、完了済みのToDoは更新しません。
-        // if ($todo->isCompleted()) {
-        //     return redirect()
-        //         ->route('todos.show', ['todoId' => $todo->id])
-        //         ->with('error', '完了済みのToDoは編集できません。');
-        // }
-
-        // $todoEntity = new ToDoEntity(...$request->validated(), id: $todoId, user_id: $userId);
-        // $this->toDoRepository->update($todoEntity);
-
         $validated = $request->validated();    
         try {
             $this->toDoUpdateUseCase->execute($request->user()->id, $todoId, $validated['title'], $validated['body'], $validated['due_date']);
